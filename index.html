@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Analytics · Study Console — Altera Institute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070B1A; --cyan:#22D3EE; --violet:#8B5CF6; --pink:#F472B6;
+  --lime:#4ADE80; --red:#FB7185; --gold:#FBBF24;
+  --grad:linear-gradient(100deg,#22D3EE,#8B5CF6,#F472B6);
+  --glass:rgba(255,255,255,.05); --glass-brd:rgba(255,255,255,.12);
+  --ink:#E7ECFF; --muted:#9AA6C9; --spring:cubic-bezier(.22,1.4,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  min-height:100vh; overflow-x:hidden;
+}
+.mono{font-family:'JetBrains Mono',monospace}
+/* ===== ambient background ===== */
+.bg-fx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:drift 26s var(--spring) infinite alternate}
+.orb.a{width:520px;height:520px;background:#1e3a8a;top:-160px;left:-120px}
+.orb.b{width:460px;height:460px;background:#6d28d9;bottom:-180px;right:-100px;animation-duration:32s}
+.orb.c{width:380px;height:380px;background:#0e7490;top:40%;left:55%;animation-duration:29s}
+.orb.d{width:300px;height:300px;background:#be185d;top:12%;right:18%;animation-duration:35s;opacity:.35}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,50px) scale(1.15)}}
+.grid-fx{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(139,92,246,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.09) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 60%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 60%);}
+/* ===== header ===== */
+header{position:sticky;top:0;z-index:50;padding:2px;margin:12px;border-radius:20px;
+  background:var(--grad);background-size:300% 300%;animation:flow 8s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.hdr-in{background:rgba(9,13,28,.86);backdrop-filter:blur(14px);border-radius:18px;
+  padding:14px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand .k{font-size:11px;letter-spacing:.28em;color:var(--cyan);font-weight:600}
+.brand .t{font-size:19px;font-weight:700}
+.brand .s{font-size:11px;color:var(--muted)}
+.toggle{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--glass-brd);
+  border-radius:999px;padding:4px;gap:2px;position:relative}
+.toggle button{border:0;background:transparent;color:var(--muted);font-family:inherit;
+  font-weight:600;font-size:13px;padding:9px 18px;border-radius:999px;cursor:pointer;transition:color .3s;z-index:2}
+.toggle button.on{color:#08111f}
+.toggle .pill{position:absolute;top:4px;bottom:4px;border-radius:999px;background:var(--grad);
+  transition:left .4s var(--spring),width .4s var(--spring);z-index:1}
+.stats{margin-left:auto;display:flex;gap:16px}
+.stat{background:var(--glass);border:1px solid var(--glass-brd);border-radius:14px;padding:8px 16px;text-align:center;min-width:78px}
+.stat .n{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat .l{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+/* ===== layout ===== */
+.wrap{display:grid;grid-template-columns:272px 1fr;gap:20px;padding:6px 18px 60px;max-width:1280px;margin:0 auto}
+aside{position:sticky;top:104px;align-self:start;height:calc(100vh - 124px);overflow-y:auto;padding-right:4px}
+aside::-webkit-scrollbar{width:6px}aside::-webkit-scrollbar-thumb{background:rgba(139,92,246,.4);border-radius:6px}
+.side-h{font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin:4px 0 10px 6px}
+.pbar{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden;margin:0 6px 16px}
+.pbar i{display:block;height:100%;width:0;border-radius:8px;background:var(--grad);background-size:200% 100%;
+  animation:shim 2.5s linear infinite;transition:width .6s var(--spring)}
+@keyframes shim{to{background-position:200% 0}}
+.topic{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:7px;border-radius:13px;
+  background:var(--glass);border:1px solid transparent;cursor:pointer;transition:.25s;font-size:13.5px}
+.topic:hover{border-color:var(--glass-brd);transform:translateX(3px)}
+.topic.active{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.08);box-shadow:0 0 22px rgba(34,211,238,.12)}
+.topic .idx{width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;background:rgba(255,255,255,.08);color:var(--muted)}
+.topic.active .idx{background:var(--grad);color:#08111f}
+.topic .nm{flex:1;line-height:1.2}
+.topic .chk{font-size:12px;color:var(--lime);opacity:0;transition:.3s}
+.topic.learned .chk{opacity:1}
+.topic.learned{border-color:rgba(74,222,128,.3)}
+/* ===== cards ===== */
+main{min-width:0}
+.card{background:var(--glass);border:1px solid var(--glass-brd);border-radius:20px;padding:26px 28px;
+  backdrop-filter:blur(10px);margin-bottom:18px;animation:popIn .5s var(--spring) both}
+@keyframes popIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin-bottom:6px}
+h1.tt{font-size:27px;margin:0 0 4px;font-weight:700}
+.sub{color:var(--muted);font-size:14px;margin-bottom:4px}
+.step-body{font-size:15.5px;line-height:1.6;color:#D6DDF7}
+.step-body b{color:#fff}
+/* formula pill */
+.formula{margin:14px 0}
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;
+  padding:12px 20px;border-radius:14px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.5);
+  color:#fff;box-shadow:0 0 26px rgba(139,92,246,.35);animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 40px rgba(34,211,238,.45)}}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:12px}
+.legend div{font-size:12.5px;color:var(--muted)}
+.legend b{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:700}
+/* calculator */
+.calc{margin-top:16px;background:rgba(255,255,255,.03);border:1px solid var(--glass-brd);border-radius:16px;padding:18px 20px}
+.calc h4{margin:0 0 14px;font-size:13px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.field{margin-bottom:14px}
+.field label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:#cdd6f5}
+.field label .v{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-weight:700}
+.field input[type=range]{width:100%;accent-color:var(--violet)}
+.field input[type=number]{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--glass-brd);
+  border-radius:10px;color:#fff;font-family:'JetBrains Mono',monospace;padding:9px 12px;font-size:14px}
+.field input[type=number]:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+.result{margin-top:6px;text-align:center;padding:14px}
+.result .rl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.result .rv{font-size:40px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1.1;
+  background:var(--grad);background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.result .rv.bump{animation:shine 4s linear infinite,bump .4s var(--spring)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.rnote{font-size:12.5px;color:var(--muted);margin-top:4px}
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.compare .col{border-radius:14px;padding:16px;border:1px solid var(--glass-brd)}
+.compare .col.l{background:rgba(34,211,238,.07)}
+.compare .col.r{background:rgba(244,114,182,.07)}
+.compare .col h5{margin:0 0 10px;font-size:15px}
+.compare .col p{margin:6px 0;font-size:13px;color:#cdd6f5;line-height:1.45}
+.ctable{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.ctable th{background:rgba(139,92,246,.18);text-align:left;padding:10px;font-weight:600}
+.ctable td{padding:9px 10px;border-top:1px solid rgba(255,255,255,.07);color:#cdd6f5}
+.ctable tr:hover td{background:rgba(255,255,255,.03)}
+/* watchout */
+.watch{margin-top:14px;background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.45);
+  border-left:4px solid var(--red);border-radius:12px;padding:14px 16px}
+.watch h5{margin:0 0 4px;color:var(--red);font-size:14px}
+.watch p{margin:0;font-size:13.5px;color:#ffd9e0;line-height:1.5}
+/* buttons */
+.btn{border:0;font-family:inherit;font-weight:600;cursor:pointer;border-radius:12px;transition:.25s;font-size:14px}
+.btn-grad{background:var(--grad);background-size:200% auto;color:#08111f;padding:12px 24px;box-shadow:0 6px 24px rgba(139,92,246,.35)}
+.btn-grad:hover{background-position:100% center;transform:translateY(-2px)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1px solid var(--glass-brd);color:var(--ink);padding:11px 20px}
+.btn-ghost:hover{border-color:var(--cyan);color:#fff}
+.row-btns{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);transition:.3s}
+.dots i.on{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.dots i.done{background:var(--lime)}
+/* MCQ */
+.mcq{margin-top:8px}
+.mcq .q{font-size:16px;font-weight:600;margin-bottom:6px}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.05em;
+  padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.tag.concept{background:rgba(34,211,238,.14);color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
+.tag.calc{background:rgba(251,191,36,.14);color:var(--gold);border:1px solid rgba(251,191,36,.4)}
+.tag.easy{background:rgba(74,222,128,.13);color:var(--lime)}
+.tag.medium{background:rgba(251,191,36,.13);color:var(--gold)}
+.tag.hard{background:rgba(251,113,133,.13);color:var(--red)}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--glass-brd);border-radius:12px;
+  padding:14px 16px;cursor:pointer;font-family:inherit;font-size:14.5px;color:var(--ink);transition:.18s;position:relative}
+.opt:hover:not(:disabled){border-color:var(--cyan);transform:translateX(3px)}
+.opt:disabled{cursor:default}
+.opt .lt{font-family:'JetBrains Mono',monospace;color:var(--violet);font-weight:700;margin-right:10px}
+.opt.correct{border-color:var(--lime);background:rgba(74,222,128,.14);box-shadow:0 0 24px rgba(74,222,128,.3);animation:pop .45s var(--spring)}
+.opt.wrong{border-color:var(--red);background:rgba(251,113,133,.14);animation:shake .4s}
+.opt.dim{opacity:.4}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.why{margin-top:14px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.4);border-radius:12px;
+  padding:14px 16px;opacity:0;transform:translateY(8px);transition:.4s}
+.why.show{opacity:1;transform:none}
+.why h5{margin:0 0 4px;color:var(--gold);font-size:13px}
+.why p{margin:0 0 8px;font-size:13.5px;color:#ffeec4;line-height:1.5}
+.why a{color:var(--cyan);font-size:12.5px;cursor:pointer;text-decoration:none;border-bottom:1px dashed var(--cyan)}
+.floater{position:fixed;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:26px;pointer-events:none;
+  z-index:999;animation:rise 1s var(--spring) forwards}
+@keyframes rise{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-70px) scale(1.3)}}
+/* quiz chrome */
+.qtop{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.qtop .qn{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:13px}
+.qprog{flex:1;height:6px;min-width:120px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--grad);width:0;transition:width .5s var(--spring)}
+/* results */
+.ring-wrap{display:flex;gap:30px;align-items:center;flex-wrap:wrap;justify-content:center}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{transform:rotate(-90deg)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .mid .big{font-size:46px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ring .mid .sm{font-size:12px;color:var(--muted);letter-spacing:.1em}
+.grade{font-size:24px;font-weight:700;margin:4px 0}
+.meters{margin-top:24px;display:grid;gap:12px}
+.meter .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.meter .top .sc{font-family:'JetBrains Mono',monospace;color:var(--cyan)}
+.meter .bar{height:9px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--grad);transition:width .8s var(--spring)}
+.weak{margin-top:22px;background:rgba(251,113,133,.09);border:1px solid rgba(251,113,133,.4);border-radius:14px;padding:16px 18px}
+.weak h4{margin:0 0 4px;color:var(--red);font-size:14px}
+.weak p{margin:0;font-size:13.5px;color:#ffd9e0}
+.confetti{position:fixed;width:10px;height:14px;top:-20px;z-index:998;pointer-events:none;border-radius:2px}
+.hidden{display:none!important}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;order:2}
+  .compare{grid-template-columns:1fr}.stats{width:100%;margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.05s!important}}
+</style>
+</head>
+<body>
+<div class="bg-fx"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="orb d"></div></div>
+<div class="grid-fx"></div>
+
+<header>
+  <div class="hdr-in">
+    <div class="brand">
+      <span class="k">ALTERA INSTITUTE · MBA</span>
+      <span class="t">Business Analytics — Study Console</span>
+      <span class="s">Concept Builder & Practice Quiz · built from Sessions I, II, IV + CAGR assignment</span>
+    </div>
+    <div class="toggle" id="toggle">
+      <span class="pill" id="togPill"></span>
+      <button data-mode="learn" class="on">◈ Concept Builder</button>
+      <button data-mode="quiz">⚙ Practice Quiz</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="stAns">0</div><div class="l">Answered</div></div>
+      <div class="stat"><div class="n" id="stCor">0</div><div class="l">Correct</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside>
+    <div class="side-h">Topics</div>
+    <div class="pbar"><i id="pbar"></i></div>
+    <div id="topicList"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+/* =========================================================================
+   DATA — authored directly from the Altera Business Analytics decks + Excel
+   ========================================================================= */
+const TOPICS = [
+ {id:'intro', name:'What is BA & Why It Matters'},
+ {id:'types', name:'The 4 Types of Analytics'},
+ {id:'found', name:'Foundations & Careers'},
+ {id:'pct',   name:'Percentages'},
+ {id:'ratio', name:'Ratios & Proportions'},
+ {id:'mavg',  name:'Moving Averages'},
+ {id:'wavg',  name:'Weighted Averages'},
+ {id:'cagr',  name:'CAGR & Growth Rules'},
+ {id:'sets',  name:'Set Theory & Venn Diagrams'},
+];
+
+/* ---- Concept Builder lessons ---- */
+const LESSONS = {
+intro:{eyebrow:'Section 01', title:'What is Business Analytics & Why It Matters', sub:'Turning raw data into smarter decisions',
+ steps:[
+  {type:'text', title:'The plain-language definition', body:'<b>Business Analytics (BA)</b> is the practice of using data, statistical tools, and technology to analyze past performance and guide future business decisions. In one line: it teaches you to make <b>better</b> decisions, not just to report numbers.'},
+  {type:'text', title:'Why it matters', body:'Data is now the world\'s most valuable resource — about <b>2.5 quintillion bytes</b> are created every day. Data-driven companies see roughly <b>5× higher ROI</b> than peers, <b>85%</b> of decisions at top firms are data-backed, and <b>11M+</b> analytics jobs are expected globally by 2026.'},
+  {type:'text', title:'The core pipeline', body:'Every BA effort flows through three stages: <b>Data</b> (raw facts collected from operations) → <b>Analysis</b> (tools & techniques to process it) → <b>Insights</b> (actionable answers leaders can act on).'},
+  {type:'compare', left:{cls:'l', title:'Data → Analysis → Insight', rows:['Data = raw facts & figures','Analysis = process & make sense','Insight = the decision it enables']},
+                  right:{cls:'r', title:'Evolution of analytics', rows:['1950s–80s: Manual reporting','1990s–2000s: Business Intelligence','2005–15: Big Data era','2015–now: AI & ML driven']}},
+  {type:'watch', title:'Watch out', body:'BA is NOT just "making dashboards." Reporting numbers is only the first rung. The value is in using those numbers to change a decision — that\'s what separates analytics from plain reporting.'},
+ ],
+ check:[
+  {q:'Which best completes the definition: Business Analytics uses data to ___.', tag:'concept',
+   opts:['Make better business decisions','Only build monthly reports','Replace all human managers','Store data in the cloud'], correct:0,
+   why:'BA = using data, stats and technology to guide better decisions — not merely reporting numbers.'},
+  {q:'Which ordering matches the BA value pipeline?', tag:'concept',
+   opts:['Data → Analysis → Insights','Insights → Data → Analysis','Analysis → Insights → Data','Data → Insights → Analysis'], correct:0,
+   why:'Raw Data is processed by Analysis, which produces actionable Insights.'},
+ ]},
+
+types:{eyebrow:'Section 02', title:'The 4 Types of Analytics', sub:'From "What happened?" to "What should we do?"',
+ steps:[
+  {type:'text', title:'The Analytics Ladder', body:'Analytics climbs four rungs of increasing value and complexity: <b>Descriptive → Diagnostic → Predictive → Prescriptive</b>. Each answers a different question and is worth more than the one below it.'},
+  {type:'text', title:'Descriptive & Diagnostic', body:'<b>Descriptive — "What happened?"</b> summarizes the past (e.g. monthly sales = ₹50L). Value: Low. <b>Diagnostic — "Why did it happen?"</b> finds the root cause (e.g. sales fell due to an app bug). Value: Medium.'},
+  {type:'text', title:'Predictive & Prescriptive', body:'<b>Predictive — "What will happen?"</b> forecasts the future (e.g. 20% churn risk next 30 days). Value: High. <b>Prescriptive — "What should we do?"</b> recommends the best action (e.g. send a retention coupon to >70%-churn users). Value: Very High.'},
+  {type:'table', head:['Type','Key Question','Example','Complexity'],
+   rows:[['Descriptive','What happened?','Monthly sales = ₹50L','Low'],
+         ['Diagnostic','Why did it happen?','Sales fell due to app bug','Medium'],
+         ['Predictive','What will happen?','Next month sales = ₹62L','High'],
+         ['Prescriptive','What should we do?','Send discount to at-risk users','Very High']]},
+  {type:'watch', title:'Watch out', body:'Don\'t confuse Diagnostic ("why") with Predictive ("what will"). Diagnostic explains the past; Predictive forecasts the future. Prescriptive goes one step further and tells you the action to take.'},
+ ],
+ check:[
+  {q:'"A model predicts 20% churn risk in the next 30 days." Which type is this?', tag:'concept',
+   opts:['Predictive','Descriptive','Diagnostic','Prescriptive'], correct:0,
+   why:'Forecasting a future outcome = Predictive analytics ("What will happen?").'},
+  {q:'Uber automatically SETTING surge price to balance supply & demand is an example of…', tag:'concept',
+   opts:['Prescriptive','Descriptive','Diagnostic','Predictive'], correct:0,
+   why:'Recommending/taking the best action automatically = Prescriptive (highest value rung).'},
+ ]},
+
+found:{eyebrow:'Section 03', title:'Foundations & Careers', sub:'The three pillars, the data lifecycle, and where it takes you',
+ steps:[
+  {type:'text', title:'Three pillars of BA', body:'Modern Business Analytics stands on three pillars that work together: <b>Data Analytics</b> (explore & visualize past data), <b>Data Engineering</b> (build pipelines & infrastructure), and <b>Data Science</b> (ML models & AI solutions).'},
+  {type:'compare', left:{cls:'l', title:'Data Analytics vs Data Engineering', rows:['Analytics: answer business questions','Skills: SQL, Excel, visualization','Engineering: build data infrastructure','Skills: Python, Spark, Cloud']},
+                  right:{cls:'r', title:'Data Science', rows:['Goal: build predictive models','Focus: future predictions & AI','Skills: Statistics, ML, Python','Output: models & AI features']}},
+  {type:'text', title:'The data lifecycle', body:'Raw data becomes value through six steps: <b>Collect → Store → Process → Analyze → Visualize → Act</b>. Skipping "Process" (cleaning) is why messy data produces misleading insights.'},
+  {type:'text', title:'Career paths', body:'BA opens roles from <b>Business Analyst</b> (bridges data & decisions) and <b>Data Analyst</b>, up to <b>Data Scientist</b>, <b>Data Engineer</b>, <b>Analytics Manager</b>, and <b>Chief Data Officer</b>. You don\'t need to be a coder to start — business intuition + data literacy is enough.'},
+  {type:'watch', title:'Watch out', body:'A Data Engineer\'s output is reliable data systems (pipelines), NOT dashboards or ML models. Mixing up the three pillars\' outputs is a classic exam trap.'},
+ ],
+ check:[
+  {q:'Which pillar\'s main output is "reliable data pipelines & infrastructure"?', tag:'concept',
+   opts:['Data Engineering','Data Analytics','Data Science','Business Intelligence'], correct:0,
+   why:'Data Engineering builds the pipes (ETL, warehouses) that carry data. Analytics makes reports; Data Science builds models.'},
+  {q:'Correct order of the data lifecycle?', tag:'concept',
+   opts:['Collect → Store → Process → Analyze → Visualize → Act','Collect → Analyze → Store → Act → Process → Visualize','Store → Collect → Visualize → Act → Analyze → Process','Act → Visualize → Analyze → Process → Store → Collect'], correct:0,
+   why:'Data must be collected, stored, cleaned/processed, analyzed, visualized, then acted upon.'},
+ ]},
+
+pct:{eyebrow:'Topic 01', title:'Percentages', sub:'Measuring change & proportion on a common scale',
+ steps:[
+  {type:'text', title:'What & why', body:'A percentage tells us "how much, out of 100." It lets you compare numbers of very different sizes on the same scale — exactly what leaders need when comparing months, products, or markets.'},
+  {type:'formula', pill:'% Change = ( New − Old ) ÷ Old × 100',
+   legend:[['New','the later / current value'],['Old','the earlier / base value']]},
+  {type:'formula', pill:'% Share = ( Part ÷ Total ) × 100',
+   legend:[['Part','the slice you care about'],['Total','the whole it belongs to']]},
+  {type:'calc', calc:'pct', title:'Live: ShopKart revenue growth (Sep → Oct)'},
+  {type:'watch', title:'Watch out', body:'A jump from 2% to 4% is a <b>2 percentage-point</b> rise but a <b>100% increase</b>. "Percentage points" and "percent change" are not the same thing.'},
+ ],
+ check:[
+  {q:'ShopKart revenue grew from ₹264L to ₹367.5L. The % change is about…', tag:'calc',
+   opts:['39.2%','28.2%','103.5%','14.3%'], correct:0,
+   why:'(367.5 − 264) ÷ 264 × 100 ≈ 39.2%.'},
+  {q:'Returns are 480 out of 24,000 orders. Return rate (% share) =', tag:'calc',
+   opts:['2.0%','4.8%','20%','0.2%'], correct:0,
+   why:'(480 ÷ 24000) × 100 = 2.0%.'},
+ ]},
+
+ratio:{eyebrow:'Topic 02', title:'Ratios & Proportions', sub:'Comparing two related quantities meaningfully',
+ steps:[
+  {type:'text', title:'What & why', body:'A <b>ratio</b> compares two related quantities (A : B). A <b>proportion</b> says two ratios are equal. Together they tell you if the balance between two things — cost vs revenue, new vs repeat customers — is healthy.'},
+  {type:'formula', pill:'Ratio  A : B = A ÷ B', legend:[['A','first quantity'],['B','second quantity']]},
+  {type:'formula', pill:'CAC = Marketing Spend ÷ New Customers',
+   legend:[['CAC','Customer Acquisition Cost'],['Spend','marketing money spent'],['New','new customers acquired']]},
+  {type:'calc', calc:'cac', title:'Live: ShopKart CAC (Oct)'},
+  {type:'watch', title:'Watch out', body:'Order matters — CAC is <b>Spend ÷ Customers</b>, not the reverse. A healthy CLV:CAC ratio is about <b>3:1 or higher</b>; below that, acquisition is too expensive.'},
+ ],
+ check:[
+  {q:'Marketing spend ₹45L, 8,200 new customers. CAC ≈', tag:'calc',
+   opts:['₹549','₹182','₹5,490','₹36,900'], correct:0,
+   why:'₹45,00,000 ÷ 8,200 ≈ ₹549 per customer.'},
+  {q:'8,200 new : 16,400 returning customers simplifies to a ratio of…', tag:'calc',
+   opts:['1 : 2','2 : 1','1 : 3','3 : 1'], correct:0,
+   why:'8,200 : 16,400 = 1 : 2 — twice as many repeat buyers as new ones.'},
+ ]},
+
+mavg:{eyebrow:'Topic 03', title:'Moving Averages', sub:'Smoothing noise to reveal the real trend',
+ steps:[
+  {type:'text', title:'What & why', body:'Real business data is noisy — a festive sale or one-off promo makes any single month misleading. A <b>moving average</b> smooths this by averaging the most recent few periods, so the underlying trend becomes visible.'},
+  {type:'formula', pill:'3-Month MA(N) = ( V(N) + V(N−1) + V(N−2) ) ÷ 3',
+   legend:[['V(N)','value this month'],['N−1, N−2','the two prior months']]},
+  {type:'calc', calc:'mavg', title:'Live: 3-month MA of ShopKart orders (Aug/Sep/Oct)'},
+  {type:'watch', title:'Watch out', body:'A moving average <b>lags</b> the actual data — it reacts slowly by design. That\'s a feature (ignores one-off spikes), but it means it will trail a genuine turning point too.'},
+ ],
+ check:[
+  {q:'Orders Aug/Sep/Oct = 15,200 / 17,600 / 24,500. The 3-month MA for Oct ≈', tag:'calc',
+   opts:['19,100','24,500','57,300','12,700'], correct:0,
+   why:'(15,200 + 17,600 + 24,500) ÷ 3 ≈ 19,100 — well below the spiky 24,500 actual.'},
+  {q:'The main reason analysts use a moving average is to…', tag:'concept',
+   opts:['Smooth out noise and see the trend','Always predict the exact next value','Make the newest month count most','Remove the need for any data'], correct:0,
+   why:'Moving averages smooth short-term noise so the underlying trend is visible.'},
+ ]},
+
+wavg:{eyebrow:'Topic 04', title:'Weighted Averages', sub:'Giving each number the importance it deserves',
+ steps:[
+  {type:'text', title:'What & why', body:'A simple average treats every number as equally important. But a category selling 15,000 units should count more than one selling 500. A <b>weighted average</b> fixes this by giving each value a weight based on its importance.'},
+  {type:'formula', pill:'Weighted Avg = Σ(Value × Weight) ÷ Σ(Weight)',
+   legend:[['Value','the number (e.g. a rating)'],['Weight','its importance (e.g. units sold)'],['Σ','"sum of" — add them all up']]},
+  {type:'calc', calc:'wavg', title:'Live: units-weighted product rating'},
+  {type:'watch', title:'Watch out', body:'The simple average and the weighted average usually differ. If a high-value item also has a high weight, the weighted average is pulled toward it — never assume the two are the same.'},
+ ],
+ check:[
+  {q:'Weighted average always equals the simple average when…', tag:'concept',
+   opts:['All weights are equal','Weights are all zero','Values are all different','There are exactly 4 values'], correct:0,
+   why:'With equal weights, each value counts the same — so the weighted average reduces to the simple average.'},
+  {q:'A GPA that weights each grade by credit hours is an example of a…', tag:'concept',
+   opts:['Weighted average','Moving average','Percentage change','Ratio'], correct:0,
+   why:'GPA weights each course grade by its credit hours — a classic weighted average.'},
+ ]},
+
+cagr:{eyebrow:'Topic 05 · Exam-heavy', title:'CAGR & Growth Rules (72 / 114 / 144)', sub:'Compound growth, and the shortcuts for doubling, tripling & quadrupling',
+ steps:[
+  {type:'text', title:'What is CAGR?', body:'<b>CAGR (Compound Annual Growth Rate)</b> is the single smoothed annual rate that takes a value from its start to its end over n years, as if it grew steadily each year. It removes the noise of bumpy year-to-year swings.'},
+  {type:'formula', pill:'CAGR = ( End ÷ Start ) ^ (1 ÷ n) − 1',
+   legend:[['End','final value'],['Start','beginning value'],['n','number of years (periods)']]},
+  {type:'calc', calc:'cagr', title:'Live: ApexRetail Gross Revenue CAGR (FY21 → FY26)'},
+  {type:'text', title:'The growth rules — quick doubling math', body:'To estimate how long a value takes to multiply at a compound rate r% per year, divide a magic number by r: <b>72 → double (2×)</b>, <b>114 → triple (3×)</b>, <b>144 → quadruple (4×)</b>. You can also rearrange to find the rate needed for a target time.'},
+  {type:'formula', pill:'Years to 2× = 72 ÷ r     3× = 114 ÷ r     4× = 144 ÷ r',
+   legend:[['r','annual growth rate in %'],['72','doubling constant'],['114','tripling'],['144','quadrupling']]},
+  {type:'calc', calc:'rule', title:'Live: Rule of 72 / 114 / 144'},
+  {type:'watch', title:'Watch out', body:'Plug the rate in as a <b>whole number</b> (12, not 0.12): 72 ÷ 12 = 6 years. And CAGR uses the <b>number of years between</b> the endpoints — FY2021 → FY2026 is <b>5</b> periods, not 6.'},
+ ],
+ check:[
+  {q:'Gross Revenue grows from $12M (FY21) to $42M (FY26), 5 years. CAGR ≈', tag:'calc',
+   opts:['28.5%','50.0%','35.0%','21.4%'], correct:0,
+   why:'(42/12)^(1/5) − 1 ≈ 0.285 = 28.5%. Remember: 5 periods, not 6.'},
+  {q:'Using the Rule of 72, a segment growing 12%/yr doubles in about…', tag:'calc',
+   opts:['6 years','12 years','9.5 years','2 years'], correct:0,
+   why:'72 ÷ 12 = 6 years.'},
+ ]},
+
+sets:{eyebrow:'Section 04', title:'Set Theory & Venn Diagrams', sub:'How Netflix decides who sees what',
+ steps:[
+  {type:'text', title:'What is a set?', body:'A <b>set</b> is a well-defined collection of distinct objects called elements. Key rule: every element is <b>unique</b> — no duplicates. Example: Set A = {subscribers who watched Action this month}.'},
+  {type:'text', title:'Key vocabulary', body:'<b>Universal set (U)</b> = everyone. <b>Empty set (∅)</b> = a group with no members. <b>Subset (⊆)</b> = a set that fits inside a larger one (Hindi viewers ⊆ all viewers). <b>Complement (A′)</b> = everyone NOT in A.'},
+  {type:'text', title:'The four operations', body:'<b>Union A∪B</b> = in A OR B (or both) — widest reach. <b>Intersection A∩B</b> = in BOTH — hyper-targeted. <b>Difference A−B</b> = in A but NOT B (e.g. churned users). <b>Complement A′</b> = U − A.'},
+  {type:'formula', pill:'| A ∪ B | = | A | + | B | − | A ∩ B |',
+   legend:[['|A∪B|','total in either set'],['|A∩B|','count in both (subtract to avoid double-count)']]},
+  {type:'calc', calc:'union', title:'Live: inclusion–exclusion (Action + Comedy)'},
+  {type:'compare', left:{cls:'l', title:'Difference A − B', rows:['In A but NOT in B','A − B ≠ B − A — order matters!','Use: win-back churned users']},
+                  right:{cls:'r', title:'De Morgan\'s Laws', rows:['(A ∪ B)′ = A′ ∩ B′','(A ∩ B)′ = A′ ∪ B′','"NOT (A or B)" = neither A nor B']}},
+  {type:'watch', title:'Watch out', body:'<b>Union double-counts if you just add.</b> |A| + |B| counts the "both" group twice — you must subtract |A∩B| once. And A − B is NOT the same as B − A.'},
+ ],
+ check:[
+  {q:'60 watch Action, 50 watch Comedy, 30 watch both. How many watch at least one?', tag:'calc',
+   opts:['80','110','140','30'], correct:0,
+   why:'|A∪B| = 60 + 50 − 30 = 80. (The other 20 of 100 watch neither.)'},
+  {q:'Which operation gives churned users = {subscribers 6 months ago} but NOT {current subscribers}?', tag:'concept',
+   opts:['Difference (A − B)','Union (A ∪ B)','Intersection (A ∩ B)','Complement of U'], correct:0,
+   why:'"In A but not in B" is the set difference A − B.'},
+ ]},
+};
+
+/* ---- Practice Quiz bank (~47 questions) ---- */
+const QUIZ = [
+ // intro
+ {t:'intro', tag:'concept', q:'Business Analytics is best described as…', o:['Using data to make better business decisions','Only building end-of-month reports','Writing software applications','Storing files in a data warehouse'], c:0, why:'BA uses data, stats & tech to guide better decisions.'},
+ {t:'intro', tag:'concept', q:'Roughly how much data is created every day, per the deck?', o:['2.5 quintillion bytes','2.5 gigabytes','250 million bytes','2.5 billion bytes'], c:0, why:'The deck cites ~2.5 quintillion bytes/day.'},
+ {t:'intro', tag:'concept', q:'Data-driven companies see about how much higher ROI vs peers?', o:['5×','2×','50×','1.1×'], c:0, why:'The deck states ~5× higher ROI for data-driven firms.'},
+ {t:'intro', tag:'concept', q:'Which era introduced dashboards, OLAP cubes and data warehouses?', o:['Business Intelligence (1990s–2000s)','Manual Reporting (1950s–80s)','Big Data Era (2005–15)','AI & ML (2015–now)'], c:0, why:'BI era = dashboards, OLAP, SQL databases, warehouses.'},
+ // types
+ {t:'types', tag:'concept', q:'"What happened?" is the key question of which type?', o:['Descriptive','Diagnostic','Predictive','Prescriptive'], c:0, why:'Descriptive summarizes what happened.'},
+ {t:'types', tag:'concept', q:'"Why did it happen?" corresponds to…', o:['Diagnostic','Descriptive','Predictive','Prescriptive'], c:0, why:'Diagnostic finds the root cause.'},
+ {t:'types', tag:'concept', q:'Which type has the HIGHEST value/complexity?', o:['Prescriptive','Predictive','Diagnostic','Descriptive'], c:0, why:'Prescriptive ("what should we do?") is the top rung.'},
+ {t:'types', tag:'concept', q:'"Send a retention coupon to users with >70% churn probability" is…', o:['Prescriptive','Predictive','Diagnostic','Descriptive'], c:0, why:'It recommends a specific action = Prescriptive.'},
+ {t:'types', tag:'concept', q:'A CIBIL model predicting if you\'ll repay a loan is which type?', o:['Predictive','Prescriptive','Descriptive','Diagnostic'], c:0, why:'Forecasting a future outcome = Predictive.'},
+ {t:'types', tag:'concept', q:'Correct order of increasing value on the analytics ladder?', o:['Descriptive → Diagnostic → Predictive → Prescriptive','Diagnostic → Descriptive → Prescriptive → Predictive','Predictive → Descriptive → Diagnostic → Prescriptive','Descriptive → Predictive → Diagnostic → Prescriptive'], c:0, why:'What → Why → What will → What to do.'},
+ {t:'types', tag:'concept', q:'A monthly sales report showing ₹50L revenue is an example of…', o:['Descriptive','Predictive','Prescriptive','Diagnostic'], c:0, why:'Summarizing past performance = Descriptive.'},
+ // foundations
+ {t:'found', tag:'concept', q:'Which is NOT one of the three pillars of BA?', o:['Data Marketing','Data Analytics','Data Engineering','Data Science'], c:0, why:'The three pillars are Data Analytics, Data Engineering, Data Science.'},
+ {t:'found', tag:'concept', q:'A Data Engineer\'s primary output is…', o:['Reliable data pipelines & systems','Business dashboards','ML/AI models','Marketing campaigns'], c:0, why:'Engineering builds the infrastructure (ETL, warehouses).'},
+ {t:'found', tag:'concept', q:'Which key skill set best matches Data Science?', o:['Statistics, ML, Python','SQL, Excel, visualization','Spark, Cloud, pipelines','PowerPoint & email'], c:0, why:'Data Science = stats + machine learning + Python.'},
+ {t:'found', tag:'concept', q:'In the data lifecycle, which step comes right AFTER "Store"?', o:['Process','Collect','Visualize','Act'], c:0, why:'Collect → Store → Process → Analyze → Visualize → Act.'},
+ {t:'found', tag:'concept', q:'Which role "bridges data and business decisions" using Excel, SQL, Power BI?', o:['Business Analyst','Data Engineer','Chief Data Officer','ML Engineer'], c:0, why:'The Business Analyst bridges data and decisions.'},
+ // percentages
+ {t:'pct', tag:'calc', q:'Revenue rose ₹264L → ₹367.5L. % change ≈', o:['39.2%','28.2%','103.5%','14.0%'], c:0, why:'(367.5−264)/264×100 ≈ 39.2%.'},
+ {t:'pct', tag:'calc', q:'Revenue fell ₹432L → ₹318L. % change ≈', o:['−26.4%','−35.8%','+26.4%','−11.4%'], c:0, why:'(318−432)/432×100 ≈ −26.4%.'},
+ {t:'pct', tag:'calc', q:'480 returns out of 24,000 orders. Return rate =', o:['2.0%','4.8%','0.2%','20%'], c:0, why:'480/24000×100 = 2.0%.'},
+ {t:'pct', tag:'concept', q:'A metric moving from 2% to 4% is a…', o:['2 percentage-point rise (a 100% increase)','2% increase','Doubling of percentage points to 8','No real change'], c:0, why:'It rose 2 percentage points, which is a 100% relative increase.'},
+ // ratios
+ {t:'ratio', tag:'calc', q:'Spend ₹45L, 8,200 new customers. CAC ≈', o:['₹549','₹182','₹5,490','₹4,500'], c:0, why:'4,500,000 ÷ 8,200 ≈ ₹549.'},
+ {t:'ratio', tag:'calc', q:'New : returning = 8,200 : 16,400 simplifies to…', o:['1 : 2','2 : 1','1 : 4','4 : 1'], c:0, why:'Divide both by 8,200 → 1 : 2.'},
+ {t:'ratio', tag:'calc', q:'If 100 orders need 4 staff, how many staff for 2,500 orders (same proportion)?', o:['100','40','250','25'], c:0, why:'4/100 = x/2500 → x = 100 staff.'},
+ {t:'ratio', tag:'concept', q:'A healthy CLV : CAC ratio is generally…', o:['3 : 1 or higher','1 : 3 or lower','1 : 1 exactly','0 : 1'], c:0, why:'CLV should be at least ~3× CAC for acquisition to pay off.'},
+ // moving avg
+ {t:'mavg', tag:'calc', q:'Orders 15,200 / 17,600 / 24,500. 3-month MA ≈', o:['19,100','24,500','20,400','18,000'], c:0, why:'(15,200+17,600+24,500)/3 ≈ 19,100.'},
+ {t:'mavg', tag:'calc', q:'Orders 24,500 / 28,800 / 21,100 (Oct/Nov/Dec). 3-month MA for Dec ≈', o:['24,800','28,800','21,100','25,000'], c:0, why:'(24,500+28,800+21,100)/3 ≈ 24,800.'},
+ {t:'mavg', tag:'concept', q:'A moving average mainly helps you…', o:['See the underlying trend by smoothing noise','Predict the exact next value','Weight the latest month most heavily','Eliminate the need for data'], c:0, why:'It smooths short-term spikes to reveal the trend.'},
+ {t:'mavg', tag:'concept', q:'The famous "50-day" and "200-day" averages are used in…', o:['Stock markets','Payroll','Tax filing','Logo design'], c:0, why:'Traders use them to judge a stock\'s underlying trend.'},
+ // weighted avg
+ {t:'wavg', tag:'calc', q:'Ratings 4.5 (15,200 units) & 3.9 (6,300 units). Units-weighted avg ≈', o:['4.32','4.20','3.90','4.50'], c:0, why:'(4.5×15200 + 3.9×6300)/(15200+6300) ≈ 4.32 — pulled toward Fashion, which sells the most.'},
+ {t:'wavg', tag:'calc', q:'Simple average of ratings 4.2, 4.5, 3.9, 4.4 =', o:['4.25','4.35','4.10','4.50'], c:0, why:'(4.2+4.5+3.9+4.4)/4 = 4.25.'},
+ {t:'wavg', tag:'concept', q:'Weighted average equals the simple average only when…', o:['All the weights are equal','Values are all different','There are 4 items','The weights sum to 100'], c:0, why:'Equal weights make every value count the same.'},
+ {t:'wavg', tag:'concept', q:'An app\'s overall star rating across thousands of reviews is a…', o:['Weighted average','Moving average','Percentage share','Ratio'], c:0, why:'It weights by number of reviews, not a simple per-day average.'},
+ // cagr
+ {t:'cagr', tag:'calc', q:'Gross Revenue $12M → $42M over 5 years. CAGR ≈', o:['28.5%','50.0%','35.0%','21.4%'], c:0, why:'(42/12)^(1/5)−1 ≈ 28.5%.'},
+ {t:'cagr', tag:'calc', q:'Active customers 500k → 1.8M over 5 years. CAGR ≈', o:['29.2%','36.0%','14.6%','72.0%'], c:0, why:'(1.8M/500k)^(1/5)−1 ≈ 29.2%.'},
+ {t:'cagr', tag:'calc', q:'Mobile app downloads 200k → 1.5M over 5 years. CAGR ≈', o:['49.6%','30.0%','65.0%','40.0%'], c:0, why:'(1.5M/200k)^(1/5)−1 ≈ 49.6%.'},
+ {t:'cagr', tag:'calc', q:'Revenue $24M (FY24) → $42M (FY26), 2 years. CAGR ≈', o:['32.3%','37.5%','75.0%','18.0%'], c:0, why:'(42/24)^(1/2)−1 ≈ 32.3%.'},
+ {t:'cagr', tag:'calc', q:'Rule of 72: a unit growing 24%/yr doubles in about…', o:['3 years','6 years','4.75 years','2 years'], c:0, why:'72 ÷ 24 = 3 years.'},
+ {t:'cagr', tag:'calc', q:'Rule of 114: tripling time at 12%/yr ≈', o:['9.5 years','6 years','19 years','12 years'], c:0, why:'114 ÷ 12 = 9.5 years.'},
+ {t:'cagr', tag:'calc', q:'Rule of 144: quadrupling time at 12%/yr ≈', o:['12 years','6 years','9.5 years','18 years'], c:0, why:'144 ÷ 12 = 12 years.'},
+ {t:'cagr', tag:'calc', q:'What annual rate doubles a value in 4 years (Rule of 72)?', o:['18%','9%','24%','12%'], c:0, why:'72 ÷ 4 = 18%.'},
+ {t:'cagr', tag:'calc', q:'Cross-border revenue $2.5M grows 18%/yr for 4 years → about…', o:['$4.85M','$4.5M','$3.7M','$6.0M'], c:0, why:'2.5M × 1.18^4 ≈ $4.85M.'},
+ {t:'cagr', tag:'concept', q:'CAGR is best described as…', o:['The single smoothed annual rate from start to end','The average of yearly % changes','The total growth over the period','Next year\'s forecast'], c:0, why:'CAGR is the constant compound rate that links start to end.'},
+ // sets
+ {t:'sets', tag:'calc', q:'60 watch Action, 50 Comedy, 30 both. Watch at least one =', o:['80','110','140','30'], c:0, why:'60+50−30 = 80.'},
+ {t:'sets', tag:'calc', q:'Same data (100 total): how many watch NEITHER genre?', o:['20','0','30','80'], c:0, why:'100 − 80 = 20 watch neither.'},
+ {t:'sets', tag:'calc', q:'U = 270M subscribers, 50M watch Hindi. |A′| (non-Hindi) =', o:['220M','320M','50M','270M'], c:0, why:'|A′| = |U| − |A| = 270 − 50 = 220M.'},
+ {t:'sets', tag:'concept', q:'A ∩ B (intersection) returns…', o:['Only members in BOTH sets','Members in either set','Members in A but not B','Everyone not in A'], c:0, why:'Intersection = in A AND B — hyper-targeted.'},
+ {t:'sets', tag:'concept', q:'Which statement is TRUE?', o:['A − B is generally NOT equal to B − A','A − B always equals B − A','Union counts the overlap twice','∅ has infinite members'], c:0, why:'Set difference is order-sensitive; A−B ≠ B−A in general.'},
+ {t:'sets', tag:'concept', q:'De Morgan\'s Law states (A ∪ B)′ = …', o:['A′ ∩ B′','A′ ∪ B′','A ∩ B','A − B'], c:0, why:'(A∪B)′ = A′ ∩ B′ — "not (A or B)" = neither.'},
+];
+
+/* =========================================================================
+   STATE + ENGINE
+   ========================================================================= */
+const S = {mode:'learn', topic:'intro', step:0,
+  learned:{}, checkState:{},           // per-topic check progress
+  quizIdx:0, quizAns:[], answered:0, correct:0};
+TOPICS.forEach(t=>{S.checkState[t.id]={i:0, passed:0};});
+
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- header + sidebar ---- */
+function buildSidebar(){
+  const list=$('#topicList'); list.innerHTML='';
+  TOPICS.forEach((t,i)=>{
+    const d=el('div','topic'+(t.id===S.topic?' active':'')+(S.learned[t.id]?' learned':''));
+    d.innerHTML=`<span class="idx">${String(i+1).padStart(2,'0')}</span><span class="nm">${t.name}</span><span class="chk">✓</span>`;
+    d.onclick=()=>{S.topic=t.id; S.step=0; if(S.mode==='learn') renderLearn(); else {jumpQuizToTopic(t.id);} buildSidebar();};
+    list.appendChild(d);
+  });
+  const done=TOPICS.filter(t=>S.learned[t.id]).length;
+  $('#pbar').style.width=(done/TOPICS.length*100)+'%';
+}
+function movePill(){
+  const btns=[...document.querySelectorAll('#toggle button')];
+  const on=btns.find(b=>b.dataset.mode===S.mode); const pill=$('#togPill');
+  pill.style.left=on.offsetLeft+'px'; pill.style.width=on.offsetWidth+'px';
+  btns.forEach(b=>b.classList.toggle('on', b.dataset.mode===S.mode));
+}
+function countUp(node,to){
+  const from=+node.textContent||0; if(from===to){node.textContent=to;return;}
+  if(reduced){node.textContent=to;return;}
+  const dur=500,t0=performance.now();
+  (function tick(now){const p=Math.min(1,(now-t0)/dur);node.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(tick);})(t0);
+}
+function syncStats(){countUp($('#stAns'),S.answered);countUp($('#stCor'),S.correct);}
+
+/* ---- CALCULATORS ---- */
+const fmtN=n=>n.toLocaleString('en-IN',{maximumFractionDigits:0});
+function calcBlock(kind,title){
+  const wrap=el('div','calc'); wrap.appendChild(el('h4',null,title));
+  const res=el('div','result','<div class="rl"></div><div class="rv">–</div><div class="rnote"></div>');
+  const rv=res.querySelector('.rv'), rl=res.querySelector('.rl'), rn=res.querySelector('.rnote');
+  const set=(label,val,note)=>{rl.textContent=label;rv.textContent=val;rn.textContent=note||'';rv.classList.remove('bump');void rv.offsetWidth;rv.classList.add('bump');};
+  const num=(lab,val,min,max,stepv,fmt)=>{
+    const f=el('div','field');
+    const id='f'+Math.random().toString(36).slice(2,7);
+    f.innerHTML=`<label for="${id}">${lab}<span class="v"></span></label><input id="${id}" type="range" min="${min}" max="${max}" step="${stepv}" value="${val}">`;
+    const input=f.querySelector('input'),vspan=f.querySelector('.v');
+    input.oninput=()=>{vspan.textContent=(fmt?fmt(+input.value):input.value);compute();};
+    f._get=()=>+input.value; f._show=()=>vspan.textContent=(fmt?fmt(+input.value):input.value);
+    wrap.appendChild(f); return f;
+  };
+  let fields=[], compute=()=>{};
+  if(kind==='pct'){
+    const a=num('Old value (₹L)',264,50,500,0.5,v=>'₹'+v+'L'), b=num('New value (₹L)',367.5,50,500,0.5,v=>'₹'+v+'L');
+    compute=()=>{const o=a._get(),n=b._get();set('% Change',((n-o)/o*100).toFixed(1)+'%',`(${n} − ${o}) ÷ ${o} × 100`);};
+  }else if(kind==='cac'){
+    const a=num('Marketing spend (₹L)',45,5,100,1,v=>'₹'+v+'L'), b=num('New customers',8200,1000,20000,100,v=>fmtN(v));
+    compute=()=>{const s=a._get()*100000,c=b._get();set('CAC per customer','₹'+fmtN(s/c),`₹${a._get()}L ÷ ${fmtN(c)} customers`);};
+  }else if(kind==='mavg'){
+    const a=num('Month N−2 orders',15200,5000,35000,100,fmtN), b=num('Month N−1 orders',17600,5000,35000,100,fmtN), c=num('Month N orders',24500,5000,35000,100,fmtN);
+    compute=()=>{const m=(a._get()+b._get()+c._get())/3;set('3-Month Moving Avg',fmtN(Math.round(m)),`(${fmtN(a._get())} + ${fmtN(b._get())} + ${fmtN(c._get())}) ÷ 3`);};
+  }else if(kind==='wavg'){
+    const v1=num('Rating: Fashion',4.5,3,5,0.1,v=>v.toFixed(1)),w1=num('Units: Fashion',15200,500,20000,100,fmtN);
+    const v2=num('Rating: Home & Kitchen',3.9,3,5,0.1,v=>v.toFixed(1)),w2=num('Units: Home & Kitchen',6300,500,20000,100,fmtN);
+    compute=()=>{const num_=v1._get()*w1._get()+v2._get()*w2._get(),den=w1._get()+w2._get();
+      set('Weighted Avg Rating',(num_/den).toFixed(2),`simple avg = ${((v1._get()+v2._get())/2).toFixed(2)}`);};
+  }else if(kind==='cagr'){
+    const a=num('Start value ($M)',12,1,60,0.5,v=>'$'+v+'M'), b=num('End value ($M)',42,1,80,0.5,v=>'$'+v+'M'), n=num('Years (periods)',5,1,15,1,v=>v);
+    compute=()=>{const g=(Math.pow(b._get()/a._get(),1/n._get())-1)*100;set('CAGR',g.toFixed(1)+'%',`($${b._get()}M ÷ $${a._get()}M)^(1/${n._get()}) − 1`);};
+  }else if(kind==='rule'){
+    const sel=el('div','field');
+    sel.innerHTML=`<label>Target multiple<span class="v"></span></label>
+      <input type="range" min="0" max="2" step="1" value="0">`;
+    const rate=num('Growth rate r (%)',12,1,60,0.5,v=>v+'%');
+    const map=[[72,'2× (double)'],[114,'3× (triple)'],[144,'4× (quadruple)']];
+    const si=sel.querySelector('input'),sv=sel.querySelector('.v');
+    si.oninput=()=>{sv.textContent=map[+si.value][1];compute();};
+    compute=()=>{const K=map[+si.value][0],r=rate._get();set(map[+si.value][1]+' in',(K/r).toFixed(1)+' yrs',`${K} ÷ ${r}`);};
+    wrap.insertBefore(sel,wrap.children[1]); sv.textContent=map[0][1];
+  }else if(kind==='union'){
+    const a=num('|A| Action viewers',60,0,100,1,v=>v),b=num('|B| Comedy viewers',50,0,100,1,v=>v),ab=num('|A∩B| watch both',30,0,50,1,v=>v);
+    compute=()=>{const u=a._get()+b._get()-ab._get();set('|A ∪ B| (at least one)',u,`${a._get()} + ${b._get()} − ${ab._get()}`);};
+  }
+  wrap.appendChild(res);
+  wrap.querySelectorAll('.field input[type=range]').forEach(i=>i.dispatchEvent(new Event('input')));
+  compute();
+  return wrap;
+}
+
+/* ---- CONCEPT BUILDER ---- */
+function renderStep(step){
+  if(step.type==='text'){const c=el('div');c.appendChild(el('div','',`<div class="eyebrow">${step.title}</div>`));
+    c.appendChild(el('div','step-body',step.body));return c;}
+  if(step.type==='formula'){const c=el('div','formula');c.appendChild(el('div','pill',step.pill));
+    const lg=el('div','legend');step.legend.forEach(([s,d])=>lg.appendChild(el('div',null,`<b>${s}</b> — ${d}`)));c.appendChild(lg);return c;}
+  if(step.type==='calc'){return calcBlock(step.calc,step.title);}
+  if(step.type==='compare'){const c=el('div','compare');
+    [['l',step.left],['r',step.right]].forEach(([_,col])=>{const d=el('div','col '+col.cls);
+      d.appendChild(el('h5',null,col.title));col.rows.forEach(r=>d.appendChild(el('p',null,'• '+r)));c.appendChild(d);});return c;}
+  if(step.type==='table'){const t=el('table','ctable');
+    t.innerHTML='<tr>'+step.head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+
+      step.rows.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('');return t;}
+  if(step.type==='watch'){return el('div','watch',`<h5>⚠ ${step.title}</h5><p>${step.body}</p>`);}
+  return el('div');
+}
+function renderLearn(){
+  const L=LESSONS[S.topic], m=$('#main'); m.innerHTML='';
+  const card=el('div','card');
+  card.appendChild(el('div',null,`<div class="eyebrow">${L.eyebrow}</div><h1 class="tt">${L.title}</h1><div class="sub">${L.sub}</div>`));
+  const total=L.steps.length;
+  const stepHost=el('div'); card.appendChild(stepHost);
+  // reveal up to S.step
+  for(let i=0;i<=S.step && i<total;i++){const s=renderStep(L.steps[i]);s.style.animation=`popIn .5s var(--spring) ${reduced?0:i*0.04}s both`;stepHost.appendChild(s);}
+  const btns=el('div','row-btns');
+  if(S.step<total-1){
+    const b=el('button','btn btn-grad','Continue →');b.onclick=()=>{S.step++;renderLearn();};btns.appendChild(b);
+  }else{
+    const b=el('button','btn btn-grad','Check yourself →');b.onclick=()=>renderCheck();btns.appendChild(b);
+  }
+  const dots=el('div','dots');for(let i=0;i<total;i++){const d=el('i',i<S.step?'done':(i===S.step?'on':''));dots.appendChild(d);}
+  btns.appendChild(dots);
+  card.appendChild(btns);
+  m.appendChild(card);
+  m.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+}
+
+function renderCheck(){
+  const L=LESSONS[S.topic], st=S.checkState[S.topic], m=$('#main'); m.innerHTML='';
+  if(st.i>=L.check.length){ // done
+    S.learned[S.topic]=st.passed>=L.check.length; buildSidebar();
+    const card=el('div','card');
+    const ok=S.learned[S.topic];
+    card.innerHTML=`<div class="eyebrow">Check yourself</div><h1 class="tt">${ok?'Topic Learned ✓':'Almost there'}</h1>
+      <div class="sub">You got ${st.passed} of ${L.check.length} right on “${TOPICS.find(t=>t.id===S.topic).name}”.</div>`;
+    const row=el('div','row-btns');
+    if(ok){
+      const p=el('button','btn btn-grad','Practice this topic →');p.onclick=()=>{setMode('quiz');jumpQuizToTopic(S.topic);};row.appendChild(p);
+    }else{
+      const r=el('button','btn btn-grad','Retry check');r.onclick=()=>{st.i=0;st.passed=0;renderCheck();};row.appendChild(r);
+    }
+    const nextT=TOPICS[(TOPICS.findIndex(t=>t.id===S.topic)+1)%TOPICS.length];
+    const nx=el('button','btn btn-ghost','Next topic: '+nextT.name+' →');nx.onclick=()=>{S.topic=nextT.id;S.step=0;renderLearn();buildSidebar();};row.appendChild(nx);
+    card.appendChild(row); m.appendChild(card); return;
+  }
+  const Q=L.check[st.i], card=el('div','card');
+  card.appendChild(el('div',null,`<div class="eyebrow">Check yourself · ${st.i+1} / ${L.check.length}</div>`));
+  card.appendChild(mcqNode(Q, ()=>{}, (ok)=>{ if(ok)st.passed++; },
+    ()=>{st.i++;renderCheck();}, false));
+  m.appendChild(card);
+}
+
+/* shared MCQ renderer. onFirst: after any answer, onScore(bool), onNext */
+function mcqNode(Q, onFirst, onScore, onNext, countStats){
+  const box=el('div','mcq');
+  box.innerHTML=`<span class="tag ${Q.tag}">${Q.tag==='calc'?'⚙ Calculation':'◈ Concept'}</span>
+    ${Q.diff?`<span class="tag ${Q.diff}">${Q.diff}</span>`:''}
+    <div class="q">${Q.q}</div>`;
+  const opts=el('div','opts'); box.appendChild(opts);
+  const letters=['A','B','C','D']; let done=false;
+  const oList=Q.o||Q.opts, correct=(Q.c!=null?Q.c:Q.correct);
+  oList.forEach((o,i)=>{
+    const b=el('button','opt',`<span class="lt">${letters[i]}</span>${o}`);
+    b.onclick=(e)=>{
+      if(done)return; done=true;
+      const ok=i===correct;
+      [...opts.children].forEach((c,j)=>{c.disabled=true;
+        if(j===correct)c.classList.add('correct');
+        else if(j===i)c.classList.add('wrong');
+        else c.classList.add('dim');});
+      floater(e.clientX,e.clientY,ok);
+      if(countStats){S.answered++;if(ok)S.correct++;syncStats();}
+      onScore&&onScore(ok); onFirst&&onFirst();
+      // why box
+      const why=el('div','why');
+      why.innerHTML=`<h5>Why →</h5><p>${Q.why}</p>`+
+        (Q.t?`<a data-jump="${Q.t}">↺ Revisit this concept</a>`:'');
+      box.appendChild(why); requestAnimationFrame(()=>why.classList.add('show'));
+      const jump=why.querySelector('[data-jump]');
+      if(jump)jump.onclick=()=>{setMode('learn');S.topic=Q.t;S.step=LESSONS[Q.t].steps.length-1;renderLearn();buildSidebar();};
+      const nx=el('button','btn btn-grad','Next →');nx.style.marginTop='14px';nx.onclick=onNext;box.appendChild(nx);
+    };
+    opts.appendChild(b);
+  });
+  return box;
+}
+function floater(x,y,ok){
+  const f=el('div','floater',ok?'+1':'✕');f.style.left=x+'px';f.style.top=y+'px';
+  f.style.color=ok?'var(--lime)':'var(--red)';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);
+}
+
+/* ---- PRACTICE QUIZ ---- */
+function jumpQuizToTopic(tid){
+  setMode('quiz');
+  const idx=QUIZ.findIndex(q=>q.t===tid);
+  S.quizIdx=idx>=0?idx:0; renderQuiz();
+}
+function renderQuiz(){
+  const m=$('#main'); m.innerHTML='';
+  if(S.quizIdx>=QUIZ.length){return renderResults();}
+  const Q=QUIZ[S.quizIdx], card=el('div','card');
+  const top=el('div','qtop');
+  top.innerHTML=`<span class="qn">Q ${S.quizIdx+1} / ${QUIZ.length}</span>
+    <span class="tag ${Q.tag}">${Q.tag==='calc'?'⚙ Calculation':'◈ Concept'}</span>
+    <span class="qn">${TOPICS.find(t=>t.id===Q.t).name}</span>
+    <div class="qprog"><i style="width:${S.quizIdx/QUIZ.length*100}%"></i></div>`;
+  card.appendChild(top);
+  const already = S.quizAns[S.quizIdx]!=null;
+  const node=mcqNode(Q, null, (ok)=>{S.quizAns[S.quizIdx]=ok;}, ()=>{S.quizIdx++;renderQuiz();}, true);
+  card.appendChild(node);
+  m.appendChild(card);
+  m.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+}
+function grade(p){ if(p>=90)return['Outstanding — exam-ready! 🏆','var(--lime)'];
+  if(p>=75)return['Strong pass — polish the weak spots. ✅','var(--cyan)'];
+  if(p>=60)return['Decent — a focused review will lift this. 📈','var(--gold)'];
+  return['Keep going — revisit the lessons first. 🔁','var(--red)'];}
+function renderResults(){
+  const m=$('#main');m.innerHTML='';
+  const total=QUIZ.length, correct=S.quizAns.filter(Boolean).length, pct=Math.round(correct/total*100);
+  // per topic
+  const per={};TOPICS.forEach(t=>per[t.id]={c:0,n:0});
+  QUIZ.forEach((q,i)=>{per[q.t].n++;if(S.quizAns[i])per[q.t].c++;});
+  const card=el('div','card');
+  card.appendChild(el('div',null,`<div class="eyebrow">Results</div><h1 class="tt">Practice Quiz Complete</h1>`));
+  const rw=el('div','ring-wrap');
+  const R=80,C=2*Math.PI*R;
+  rw.innerHTML=`<div class="ring">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="16"/>
+      <circle id="ringArc" cx="100" cy="100" r="${R}" fill="none" stroke="url(#g)" stroke-width="16" stroke-linecap="round"
+        stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#22D3EE"/><stop offset="0.5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#F472B6"/>
+      </linearGradient></defs></svg>
+    <div class="mid"><div class="big" id="ringPct">0%</div><div class="sm">${correct} / ${total}</div></div></div>`;
+  const gside=el('div');const g=grade(pct);
+  gside.innerHTML=`<div class="grade" style="color:${g[1]}">${g[0]}</div><div class="sub">You answered ${correct} of ${total} correctly.</div>`;
+  rw.appendChild(gside); card.appendChild(rw);
+  // meters
+  const meters=el('div','meters');
+  let weakest=null;
+  TOPICS.forEach(t=>{const p=per[t.id];if(p.n===0)return;const r=p.c/p.n;
+    if(weakest===null||r<weakest.r)weakest={id:t.id,name:t.name,r};
+    const mt=el('div','meter');
+    mt.innerHTML=`<div class="top"><span>${t.name}</span><span class="sc">${p.c}/${p.n}</span></div><div class="bar"><i data-w="${r*100}"></i></div>`;
+    meters.appendChild(mt);});
+  card.appendChild(meters);
+  if(weakest){const w=el('div','weak');
+    w.innerHTML=`<h4>Weakest area: ${weakest.name}</h4><p>Redo that lesson in Concept Builder, then re-take. <a style="color:var(--cyan);cursor:pointer" id="goWeak">Open the lesson →</a></p>`;
+    card.appendChild(w);}
+  const row=el('div','row-btns');
+  const rt=el('button','btn btn-grad','↺ Retake Quiz');rt.onclick=()=>{S.quizIdx=0;S.quizAns=[];renderQuiz();};
+  row.appendChild(rt);card.appendChild(row);
+  m.appendChild(card);
+  // animate
+  requestAnimationFrame(()=>{
+    const arc=$('#ringArc');arc.style.transition=reduced?'none':'stroke-dashoffset 1.1s var(--spring)';
+    arc.style.strokeDashoffset=C*(1-pct/100);
+    meters.querySelectorAll('.bar i').forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w+'%',reduced?0:120+i*90));
+    countUpPct($('#ringPct'),pct);
+  });
+  const weakBtn=$('#goWeak');if(weakBtn)weakBtn.onclick=()=>{setMode('learn');S.topic=weakest.id;S.step=0;renderLearn();buildSidebar();};
+  if(pct>=75)confetti();
+}
+function countUpPct(node,to){if(reduced){node.textContent=to+'%';return;}
+  const t0=performance.now(),dur=1100;
+  (function tk(now){const p=Math.min(1,(now-t0)/dur);node.textContent=Math.round(to*p)+'%';if(p<1)requestAnimationFrame(tk);})(t0);}
+function confetti(){if(reduced)return;const cols=['#22D3EE','#8B5CF6','#F472B6','#4ADE80','#FBBF24'];
+  for(let i=0;i<90;i++){const c=el('div','confetti');c.style.left=Math.random()*100+'vw';
+    c.style.background=cols[i%cols.length];c.style.transform=`rotate(${Math.random()*360}deg)`;
+    const dur=2.4+Math.random()*1.8;c.style.animation=`fall ${dur}s linear ${Math.random()*0.6}s forwards`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),(dur+1)*1000);}}
+const style=document.createElement('style');
+style.textContent='@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}';
+document.head.appendChild(style);
+
+/* ---- mode switching ---- */
+function setMode(mode){
+  if(S.mode===mode && $('#main').children.length){/*noop*/}
+  S.mode=mode; movePill();
+  if(mode==='learn')renderLearn(); else renderQuiz();
+}
+document.querySelectorAll('#toggle button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+/* ---- init ---- */
+buildSidebar(); movePill(); renderLearn();
+window.addEventListener('resize',movePill);
+</script>
+</body>
+</html>
