@@ -74,7 +74,12 @@ aside::-webkit-scrollbar{width:6px}aside::-webkit-scrollbar-thumb{background:rgb
 .topic .idx{width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;
   font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;background:rgba(255,255,255,.08);color:var(--muted)}
 .topic.active .idx{background:var(--grad);color:#08111f}
-.topic .nm{flex:1;line-height:1.2}
+.topic .nm{flex:1;line-height:1.2;display:flex;flex-direction:column;gap:2px}
+.topic .nm small{font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;letter-spacing:.02em}
+.topic.active .nm small{color:#bfe9f4}
+.topic .flame{font-style:normal;font-size:12px}
+.topic.hot{border-color:rgba(251,191,36,.35)}
+.topic.hot.active{border-color:rgba(251,191,36,.7);box-shadow:0 0 22px rgba(251,191,36,.18)}
 .topic .chk{font-size:12px;color:var(--lime);opacity:0;transition:.3s}
 .topic.learned .chk{opacity:1}
 .topic.learned{border-color:rgba(74,222,128,.3)}
@@ -211,7 +216,7 @@ h1.tt{font-size:27px;margin:0 0 4px;font-weight:700}
     <div class="brand">
       <span class="k">ALTERA INSTITUTE · MBA</span>
       <span class="t">Business Analytics — Study Console</span>
-      <span class="s">Concept Builder & Practice Quiz · built from Sessions I, II, IV + CAGR assignment</span>
+      <span class="s">6 calculation drills the BA exam actually tests · learn each, then quiz yourself</span>
     </div>
     <div class="toggle" id="toggle">
       <span class="pill" id="togPill"></span>
@@ -239,76 +244,16 @@ h1.tt{font-size:27px;margin:0 0 4px;font-weight:700}
    DATA — authored directly from the Altera Business Analytics decks + Excel
    ========================================================================= */
 const TOPICS = [
- {id:'intro', name:'What is BA & Why It Matters'},
- {id:'types', name:'The 4 Types of Analytics'},
- {id:'found', name:'Foundations & Careers'},
- {id:'pct',   name:'Percentages'},
- {id:'ratio', name:'Ratios & Proportions'},
- {id:'mavg',  name:'Moving Averages'},
- {id:'wavg',  name:'Weighted Averages'},
- {id:'cagr',  name:'CAGR & Growth Rules'},
- {id:'sets',  name:'Set Theory & Venn Diagrams'},
+ {id:'pct',   name:'Percentages',            kick:'Warm-up · growth & share'},
+ {id:'ratio', name:'Ratios & Proportions',   kick:'CAC · scaling'},
+ {id:'mavg',  name:'Moving Averages',        kick:'Smoothing the noise'},
+ {id:'wavg',  name:'Weighted Averages',      kick:'Importance-weighted'},
+ {id:'cagr',  name:'CAGR & Growth Rules',    kick:'Rules of 72 / 114 / 144', hot:true},
+ {id:'sets',  name:'Set Theory & Venn',      kick:'Union · Venn counting'},
 ];
 
 /* ---- Concept Builder lessons ---- */
 const LESSONS = {
-intro:{eyebrow:'Section 01', title:'What is Business Analytics & Why It Matters', sub:'Turning raw data into smarter decisions',
- steps:[
-  {type:'text', title:'The plain-language definition', body:'<b>Business Analytics (BA)</b> is the practice of using data, statistical tools, and technology to analyze past performance and guide future business decisions. In one line: it teaches you to make <b>better</b> decisions, not just to report numbers.'},
-  {type:'text', title:'Why it matters', body:'Data is now the world\'s most valuable resource — about <b>2.5 quintillion bytes</b> are created every day. Data-driven companies see roughly <b>5× higher ROI</b> than peers, <b>85%</b> of decisions at top firms are data-backed, and <b>11M+</b> analytics jobs are expected globally by 2026.'},
-  {type:'text', title:'The core pipeline', body:'Every BA effort flows through three stages: <b>Data</b> (raw facts collected from operations) → <b>Analysis</b> (tools & techniques to process it) → <b>Insights</b> (actionable answers leaders can act on).'},
-  {type:'compare', left:{cls:'l', title:'Data → Analysis → Insight', rows:['Data = raw facts & figures','Analysis = process & make sense','Insight = the decision it enables']},
-                  right:{cls:'r', title:'Evolution of analytics', rows:['1950s–80s: Manual reporting','1990s–2000s: Business Intelligence','2005–15: Big Data era','2015–now: AI & ML driven']}},
-  {type:'watch', title:'Watch out', body:'BA is NOT just "making dashboards." Reporting numbers is only the first rung. The value is in using those numbers to change a decision — that\'s what separates analytics from plain reporting.'},
- ],
- check:[
-  {q:'Which best completes the definition: Business Analytics uses data to ___.', tag:'concept',
-   opts:['Make better business decisions','Only build monthly reports','Replace all human managers','Store data in the cloud'], correct:0,
-   why:'BA = using data, stats and technology to guide better decisions — not merely reporting numbers.'},
-  {q:'Which ordering matches the BA value pipeline?', tag:'concept',
-   opts:['Data → Analysis → Insights','Insights → Data → Analysis','Analysis → Insights → Data','Data → Insights → Analysis'], correct:0,
-   why:'Raw Data is processed by Analysis, which produces actionable Insights.'},
- ]},
-
-types:{eyebrow:'Section 02', title:'The 4 Types of Analytics', sub:'From "What happened?" to "What should we do?"',
- steps:[
-  {type:'text', title:'The Analytics Ladder', body:'Analytics climbs four rungs of increasing value and complexity: <b>Descriptive → Diagnostic → Predictive → Prescriptive</b>. Each answers a different question and is worth more than the one below it.'},
-  {type:'text', title:'Descriptive & Diagnostic', body:'<b>Descriptive — "What happened?"</b> summarizes the past (e.g. monthly sales = ₹50L). Value: Low. <b>Diagnostic — "Why did it happen?"</b> finds the root cause (e.g. sales fell due to an app bug). Value: Medium.'},
-  {type:'text', title:'Predictive & Prescriptive', body:'<b>Predictive — "What will happen?"</b> forecasts the future (e.g. 20% churn risk next 30 days). Value: High. <b>Prescriptive — "What should we do?"</b> recommends the best action (e.g. send a retention coupon to >70%-churn users). Value: Very High.'},
-  {type:'table', head:['Type','Key Question','Example','Complexity'],
-   rows:[['Descriptive','What happened?','Monthly sales = ₹50L','Low'],
-         ['Diagnostic','Why did it happen?','Sales fell due to app bug','Medium'],
-         ['Predictive','What will happen?','Next month sales = ₹62L','High'],
-         ['Prescriptive','What should we do?','Send discount to at-risk users','Very High']]},
-  {type:'watch', title:'Watch out', body:'Don\'t confuse Diagnostic ("why") with Predictive ("what will"). Diagnostic explains the past; Predictive forecasts the future. Prescriptive goes one step further and tells you the action to take.'},
- ],
- check:[
-  {q:'"A model predicts 20% churn risk in the next 30 days." Which type is this?', tag:'concept',
-   opts:['Predictive','Descriptive','Diagnostic','Prescriptive'], correct:0,
-   why:'Forecasting a future outcome = Predictive analytics ("What will happen?").'},
-  {q:'Uber automatically SETTING surge price to balance supply & demand is an example of…', tag:'concept',
-   opts:['Prescriptive','Descriptive','Diagnostic','Predictive'], correct:0,
-   why:'Recommending/taking the best action automatically = Prescriptive (highest value rung).'},
- ]},
-
-found:{eyebrow:'Section 03', title:'Foundations & Careers', sub:'The three pillars, the data lifecycle, and where it takes you',
- steps:[
-  {type:'text', title:'Three pillars of BA', body:'Modern Business Analytics stands on three pillars that work together: <b>Data Analytics</b> (explore & visualize past data), <b>Data Engineering</b> (build pipelines & infrastructure), and <b>Data Science</b> (ML models & AI solutions).'},
-  {type:'compare', left:{cls:'l', title:'Data Analytics vs Data Engineering', rows:['Analytics: answer business questions','Skills: SQL, Excel, visualization','Engineering: build data infrastructure','Skills: Python, Spark, Cloud']},
-                  right:{cls:'r', title:'Data Science', rows:['Goal: build predictive models','Focus: future predictions & AI','Skills: Statistics, ML, Python','Output: models & AI features']}},
-  {type:'text', title:'The data lifecycle', body:'Raw data becomes value through six steps: <b>Collect → Store → Process → Analyze → Visualize → Act</b>. Skipping "Process" (cleaning) is why messy data produces misleading insights.'},
-  {type:'text', title:'Career paths', body:'BA opens roles from <b>Business Analyst</b> (bridges data & decisions) and <b>Data Analyst</b>, up to <b>Data Scientist</b>, <b>Data Engineer</b>, <b>Analytics Manager</b>, and <b>Chief Data Officer</b>. You don\'t need to be a coder to start — business intuition + data literacy is enough.'},
-  {type:'watch', title:'Watch out', body:'A Data Engineer\'s output is reliable data systems (pipelines), NOT dashboards or ML models. Mixing up the three pillars\' outputs is a classic exam trap.'},
- ],
- check:[
-  {q:'Which pillar\'s main output is "reliable data pipelines & infrastructure"?', tag:'concept',
-   opts:['Data Engineering','Data Analytics','Data Science','Business Intelligence'], correct:0,
-   why:'Data Engineering builds the pipes (ETL, warehouses) that carry data. Analytics makes reports; Data Science builds models.'},
-  {q:'Correct order of the data lifecycle?', tag:'concept',
-   opts:['Collect → Store → Process → Analyze → Visualize → Act','Collect → Analyze → Store → Act → Process → Visualize','Store → Collect → Visualize → Act → Analyze → Process','Act → Visualize → Analyze → Process → Store → Collect'], correct:0,
-   why:'Data must be collected, stored, cleaned/processed, analyzed, visualized, then acted upon.'},
- ]},
-
 pct:{eyebrow:'Topic 01', title:'Percentages', sub:'Measuring change & proportion on a common scale',
  steps:[
   {type:'text', title:'What & why', body:'A percentage tells us "how much, out of 100." It lets you compare numbers of very different sizes on the same scale — exactly what leaders need when comparing months, products, or markets.'},
@@ -425,69 +370,58 @@ sets:{eyebrow:'Section 04', title:'Set Theory & Venn Diagrams', sub:'How Netflix
 
 /* ---- Practice Quiz bank (~47 questions) ---- */
 const QUIZ = [
- // intro
- {t:'intro', tag:'concept', q:'Business Analytics is best described as…', o:['Using data to make better business decisions','Only building end-of-month reports','Writing software applications','Storing files in a data warehouse'], c:0, why:'BA uses data, stats & tech to guide better decisions.'},
- {t:'intro', tag:'concept', q:'Roughly how much data is created every day, per the deck?', o:['2.5 quintillion bytes','2.5 gigabytes','250 million bytes','2.5 billion bytes'], c:0, why:'The deck cites ~2.5 quintillion bytes/day.'},
- {t:'intro', tag:'concept', q:'Data-driven companies see about how much higher ROI vs peers?', o:['5×','2×','50×','1.1×'], c:0, why:'The deck states ~5× higher ROI for data-driven firms.'},
- {t:'intro', tag:'concept', q:'Which era introduced dashboards, OLAP cubes and data warehouses?', o:['Business Intelligence (1990s–2000s)','Manual Reporting (1950s–80s)','Big Data Era (2005–15)','AI & ML (2015–now)'], c:0, why:'BI era = dashboards, OLAP, SQL databases, warehouses.'},
- // types
- {t:'types', tag:'concept', q:'"What happened?" is the key question of which type?', o:['Descriptive','Diagnostic','Predictive','Prescriptive'], c:0, why:'Descriptive summarizes what happened.'},
- {t:'types', tag:'concept', q:'"Why did it happen?" corresponds to…', o:['Diagnostic','Descriptive','Predictive','Prescriptive'], c:0, why:'Diagnostic finds the root cause.'},
- {t:'types', tag:'concept', q:'Which type has the HIGHEST value/complexity?', o:['Prescriptive','Predictive','Diagnostic','Descriptive'], c:0, why:'Prescriptive ("what should we do?") is the top rung.'},
- {t:'types', tag:'concept', q:'"Send a retention coupon to users with >70% churn probability" is…', o:['Prescriptive','Predictive','Diagnostic','Descriptive'], c:0, why:'It recommends a specific action = Prescriptive.'},
- {t:'types', tag:'concept', q:'A CIBIL model predicting if you\'ll repay a loan is which type?', o:['Predictive','Prescriptive','Descriptive','Diagnostic'], c:0, why:'Forecasting a future outcome = Predictive.'},
- {t:'types', tag:'concept', q:'Correct order of increasing value on the analytics ladder?', o:['Descriptive → Diagnostic → Predictive → Prescriptive','Diagnostic → Descriptive → Prescriptive → Predictive','Predictive → Descriptive → Diagnostic → Prescriptive','Descriptive → Predictive → Diagnostic → Prescriptive'], c:0, why:'What → Why → What will → What to do.'},
- {t:'types', tag:'concept', q:'A monthly sales report showing ₹50L revenue is an example of…', o:['Descriptive','Predictive','Prescriptive','Diagnostic'], c:0, why:'Summarizing past performance = Descriptive.'},
- // foundations
- {t:'found', tag:'concept', q:'Which is NOT one of the three pillars of BA?', o:['Data Marketing','Data Analytics','Data Engineering','Data Science'], c:0, why:'The three pillars are Data Analytics, Data Engineering, Data Science.'},
- {t:'found', tag:'concept', q:'A Data Engineer\'s primary output is…', o:['Reliable data pipelines & systems','Business dashboards','ML/AI models','Marketing campaigns'], c:0, why:'Engineering builds the infrastructure (ETL, warehouses).'},
- {t:'found', tag:'concept', q:'Which key skill set best matches Data Science?', o:['Statistics, ML, Python','SQL, Excel, visualization','Spark, Cloud, pipelines','PowerPoint & email'], c:0, why:'Data Science = stats + machine learning + Python.'},
- {t:'found', tag:'concept', q:'In the data lifecycle, which step comes right AFTER "Store"?', o:['Process','Collect','Visualize','Act'], c:0, why:'Collect → Store → Process → Analyze → Visualize → Act.'},
- {t:'found', tag:'concept', q:'Which role "bridges data and business decisions" using Excel, SQL, Power BI?', o:['Business Analyst','Data Engineer','Chief Data Officer','ML Engineer'], c:0, why:'The Business Analyst bridges data and decisions.'},
- // percentages
- {t:'pct', tag:'calc', q:'Revenue rose ₹264L → ₹367.5L. % change ≈', o:['39.2%','28.2%','103.5%','14.0%'], c:0, why:'(367.5−264)/264×100 ≈ 39.2%.'},
- {t:'pct', tag:'calc', q:'Revenue fell ₹432L → ₹318L. % change ≈', o:['−26.4%','−35.8%','+26.4%','−11.4%'], c:0, why:'(318−432)/432×100 ≈ −26.4%.'},
- {t:'pct', tag:'calc', q:'480 returns out of 24,000 orders. Return rate =', o:['2.0%','4.8%','0.2%','20%'], c:0, why:'480/24000×100 = 2.0%.'},
- {t:'pct', tag:'concept', q:'A metric moving from 2% to 4% is a…', o:['2 percentage-point rise (a 100% increase)','2% increase','Doubling of percentage points to 8','No real change'], c:0, why:'It rose 2 percentage points, which is a 100% relative increase.'},
- // ratios
- {t:'ratio', tag:'calc', q:'Spend ₹45L, 8,200 new customers. CAC ≈', o:['₹549','₹182','₹5,490','₹4,500'], c:0, why:'4,500,000 ÷ 8,200 ≈ ₹549.'},
- {t:'ratio', tag:'calc', q:'New : returning = 8,200 : 16,400 simplifies to…', o:['1 : 2','2 : 1','1 : 4','4 : 1'], c:0, why:'Divide both by 8,200 → 1 : 2.'},
- {t:'ratio', tag:'calc', q:'If 100 orders need 4 staff, how many staff for 2,500 orders (same proportion)?', o:['100','40','250','25'], c:0, why:'4/100 = x/2500 → x = 100 staff.'},
- {t:'ratio', tag:'concept', q:'A healthy CLV : CAC ratio is generally…', o:['3 : 1 or higher','1 : 3 or lower','1 : 1 exactly','0 : 1'], c:0, why:'CLV should be at least ~3× CAC for acquisition to pay off.'},
- // moving avg
- {t:'mavg', tag:'calc', q:'Orders 15,200 / 17,600 / 24,500. 3-month MA ≈', o:['19,100','24,500','20,400','18,000'], c:0, why:'(15,200+17,600+24,500)/3 ≈ 19,100.'},
- {t:'mavg', tag:'calc', q:'Orders 24,500 / 28,800 / 21,100 (Oct/Nov/Dec). 3-month MA for Dec ≈', o:['24,800','28,800','21,100','25,000'], c:0, why:'(24,500+28,800+21,100)/3 ≈ 24,800.'},
- {t:'mavg', tag:'concept', q:'A moving average mainly helps you…', o:['See the underlying trend by smoothing noise','Predict the exact next value','Weight the latest month most heavily','Eliminate the need for data'], c:0, why:'It smooths short-term spikes to reveal the trend.'},
- {t:'mavg', tag:'concept', q:'The famous "50-day" and "200-day" averages are used in…', o:['Stock markets','Payroll','Tax filing','Logo design'], c:0, why:'Traders use them to judge a stock\'s underlying trend.'},
- // weighted avg
- {t:'wavg', tag:'calc', q:'Ratings 4.5 (15,200 units) & 3.9 (6,300 units). Units-weighted avg ≈', o:['4.32','4.20','3.90','4.50'], c:0, why:'(4.5×15200 + 3.9×6300)/(15200+6300) ≈ 4.32 — pulled toward Fashion, which sells the most.'},
- {t:'wavg', tag:'calc', q:'Simple average of ratings 4.2, 4.5, 3.9, 4.4 =', o:['4.25','4.35','4.10','4.50'], c:0, why:'(4.2+4.5+3.9+4.4)/4 = 4.25.'},
- {t:'wavg', tag:'concept', q:'Weighted average equals the simple average only when…', o:['All the weights are equal','Values are all different','There are 4 items','The weights sum to 100'], c:0, why:'Equal weights make every value count the same.'},
- {t:'wavg', tag:'concept', q:'An app\'s overall star rating across thousands of reviews is a…', o:['Weighted average','Moving average','Percentage share','Ratio'], c:0, why:'It weights by number of reviews, not a simple per-day average.'},
- // cagr
- {t:'cagr', tag:'calc', q:'Gross Revenue $12M → $42M over 5 years. CAGR ≈', o:['28.5%','50.0%','35.0%','21.4%'], c:0, why:'(42/12)^(1/5)−1 ≈ 28.5%.'},
- {t:'cagr', tag:'calc', q:'Active customers 500k → 1.8M over 5 years. CAGR ≈', o:['29.2%','36.0%','14.6%','72.0%'], c:0, why:'(1.8M/500k)^(1/5)−1 ≈ 29.2%.'},
- {t:'cagr', tag:'calc', q:'Mobile app downloads 200k → 1.5M over 5 years. CAGR ≈', o:['49.6%','30.0%','65.0%','40.0%'], c:0, why:'(1.5M/200k)^(1/5)−1 ≈ 49.6%.'},
- {t:'cagr', tag:'calc', q:'Revenue $24M (FY24) → $42M (FY26), 2 years. CAGR ≈', o:['32.3%','37.5%','75.0%','18.0%'], c:0, why:'(42/24)^(1/2)−1 ≈ 32.3%.'},
- {t:'cagr', tag:'calc', q:'Rule of 72: a unit growing 24%/yr doubles in about…', o:['3 years','6 years','4.75 years','2 years'], c:0, why:'72 ÷ 24 = 3 years.'},
- {t:'cagr', tag:'calc', q:'Rule of 114: tripling time at 12%/yr ≈', o:['9.5 years','6 years','19 years','12 years'], c:0, why:'114 ÷ 12 = 9.5 years.'},
- {t:'cagr', tag:'calc', q:'Rule of 144: quadrupling time at 12%/yr ≈', o:['12 years','6 years','9.5 years','18 years'], c:0, why:'144 ÷ 12 = 12 years.'},
- {t:'cagr', tag:'calc', q:'What annual rate doubles a value in 4 years (Rule of 72)?', o:['18%','9%','24%','12%'], c:0, why:'72 ÷ 4 = 18%.'},
- {t:'cagr', tag:'calc', q:'Cross-border revenue $2.5M grows 18%/yr for 4 years → about…', o:['$4.85M','$4.5M','$3.7M','$6.0M'], c:0, why:'2.5M × 1.18^4 ≈ $4.85M.'},
- {t:'cagr', tag:'concept', q:'CAGR is best described as…', o:['The single smoothed annual rate from start to end','The average of yearly % changes','The total growth over the period','Next year\'s forecast'], c:0, why:'CAGR is the constant compound rate that links start to end.'},
- // sets
- {t:'sets', tag:'calc', q:'60 watch Action, 50 Comedy, 30 both. Watch at least one =', o:['80','110','140','30'], c:0, why:'60+50−30 = 80.'},
- {t:'sets', tag:'calc', q:'Same data (100 total): how many watch NEITHER genre?', o:['20','0','30','80'], c:0, why:'100 − 80 = 20 watch neither.'},
- {t:'sets', tag:'calc', q:'U = 270M subscribers, 50M watch Hindi. |A′| (non-Hindi) =', o:['220M','320M','50M','270M'], c:0, why:'|A′| = |U| − |A| = 270 − 50 = 220M.'},
- {t:'sets', tag:'concept', q:'A ∩ B (intersection) returns…', o:['Only members in BOTH sets','Members in either set','Members in A but not B','Everyone not in A'], c:0, why:'Intersection = in A AND B — hyper-targeted.'},
- {t:'sets', tag:'concept', q:'Which statement is TRUE?', o:['A − B is generally NOT equal to B − A','A − B always equals B − A','Union counts the overlap twice','∅ has infinite members'], c:0, why:'Set difference is order-sensitive; A−B ≠ B−A in general.'},
- {t:'sets', tag:'concept', q:'De Morgan\'s Law states (A ∪ B)′ = …', o:['A′ ∩ B′','A′ ∪ B′','A ∩ B','A − B'], c:0, why:'(A∪B)′ = A′ ∩ B′ — "not (A or B)" = neither.'},
+ // ---- Percentages ----
+ {t:'pct', tag:'calc', diff:'easy', q:'Revenue rose ₹264L → ₹367.5L. % change ≈', o:['39.2%','28.2%','103.5%','14.0%'], c:0, why:'(367.5−264)/264×100 ≈ 39.2%.'},
+ {t:'pct', tag:'calc', diff:'medium', q:'Revenue fell ₹432L → ₹318L. % change ≈', o:['−26.4%','−35.8%','+26.4%','−11.4%'], c:0, why:'(318−432)/432×100 ≈ −26.4%.'},
+ {t:'pct', tag:'calc', diff:'easy', q:'480 returns out of 24,000 orders. Return rate =', o:['2.0%','4.8%','0.2%','20%'], c:0, why:'480/24000×100 = 2.0%.'},
+ {t:'pct', tag:'concept', diff:'medium', q:'A metric moving from 2% to 4% is a…', o:['2 percentage-point rise (a 100% increase)','2% increase','Doubling of percentage points to 8','No real change'], c:0, why:'It rose 2 percentage points, which is a 100% relative increase.'},
+ // ---- Ratios & Proportions ----
+ {t:'ratio', tag:'calc', diff:'easy', q:'Spend ₹45L, 8,200 new customers. CAC ≈', o:['₹549','₹182','₹5,490','₹4,500'], c:0, why:'4,500,000 ÷ 8,200 ≈ ₹549.'},
+ {t:'ratio', tag:'calc', diff:'easy', q:'New : returning = 8,200 : 16,400 simplifies to…', o:['1 : 2','2 : 1','1 : 4','4 : 1'], c:0, why:'Divide both by 8,200 → 1 : 2.'},
+ {t:'ratio', tag:'calc', diff:'medium', q:'If 100 orders need 4 staff, how many staff for 2,500 orders (same proportion)?', o:['100','40','250','25'], c:0, why:'4/100 = x/2500 → x = 100 staff.'},
+ {t:'ratio', tag:'concept', diff:'medium', q:'A healthy CLV : CAC ratio is generally…', o:['3 : 1 or higher','1 : 3 or lower','1 : 1 exactly','0 : 1'], c:0, why:'CLV should be at least ~3× CAC for acquisition to pay off.'},
+ // ---- Moving Averages ----
+ {t:'mavg', tag:'calc', diff:'easy', q:'Orders 15,200 / 17,600 / 24,500. 3-month MA ≈', o:['19,100','24,500','57,300','12,700'], c:0, why:'(15,200+17,600+24,500)/3 ≈ 19,100.'},
+ {t:'mavg', tag:'calc', diff:'medium', q:'Orders 24,500 / 28,800 / 21,100 (Oct/Nov/Dec). 3-month MA for Dec ≈', o:['24,800','28,800','21,100','25,000'], c:0, why:'(24,500+28,800+21,100)/3 ≈ 24,800.'},
+ {t:'mavg', tag:'concept', diff:'easy', q:'A moving average mainly helps you…', o:['Smooth out noise and see the trend','Predict the exact next value','Weight the latest month most heavily','Eliminate the need for data'], c:0, why:'It smooths short-term noise so the underlying trend is visible.'},
+ {t:'mavg', tag:'concept', diff:'medium', q:'The famous “50-day” and “200-day” averages are used in…', o:['Stock markets','Payroll','Tax filing','Logo design'], c:0, why:'Traders use them to judge a stock’s underlying trend, not daily noise.'},
+ // ---- Weighted Averages ----
+ {t:'wavg', tag:'calc', diff:'easy', q:'Simple average of ratings 4.2, 4.5, 3.9, 4.4 =', o:['4.25','4.35','4.10','4.50'], c:0, why:'(4.2+4.5+3.9+4.4)/4 = 4.25.'},
+ {t:'wavg', tag:'calc', diff:'medium', q:'Ratings 4.5 (15,200 units) & 3.9 (6,300 units). Units-weighted avg ≈', o:['4.32','4.20','3.90','4.50'], c:0, why:'(4.5×15200 + 3.9×6300)/(15200+6300) ≈ 4.32 — pulled toward Fashion, which sells the most.'},
+ {t:'wavg', tag:'concept', diff:'medium', q:'Weighted average equals the simple average only when…', o:['All the weights are equal','Values are all different','There are 4 items','The weights sum to 100'], c:0, why:'Equal weights make every value count the same.'},
+ {t:'wavg', tag:'concept', diff:'easy', q:'An app rating averaged across thousands of reviews is a…', o:['Weighted average','Moving average','Percentage share','Ratio'], c:0, why:'It weights by number of reviews, not a simple per-day average.'},
+ // ---- CAGR & Growth Rules (exam-heavy) ----
+ {t:'cagr', tag:'calc', diff:'easy', q:'Gross Revenue $12M → $42M over 5 years. CAGR ≈', o:['28.5%','50.0%','35.0%','21.4%'], c:0, why:'(42/12)^(1/5)−1 ≈ 28.5%. Note: FY21→FY26 is 5 periods.'},
+ {t:'cagr', tag:'calc', diff:'easy', q:'Rule of 72: a unit growing 24%/yr doubles in about…', o:['3 years','6 years','4.75 years','2 years'], c:0, why:'72 ÷ 24 = 3 years.'},
+ {t:'cagr', tag:'calc', diff:'easy', q:'Rule of 72: doubling time at 9%/yr ≈', o:['8 years','9 years','16 years','4 years'], c:0, why:'72 ÷ 9 = 8 years.'},
+ {t:'cagr', tag:'calc', diff:'easy', q:'Rule of 114: tripling time at 12%/yr ≈', o:['9.5 years','6 years','19 years','12 years'], c:0, why:'114 ÷ 12 = 9.5 years.'},
+ {t:'cagr', tag:'calc', diff:'easy', q:'Rule of 144: quadrupling time at 12%/yr ≈', o:['12 years','6 years','9.5 years','18 years'], c:0, why:'144 ÷ 12 = 12 years.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'Active customers 500k → 1.8M over 5 years. CAGR ≈', o:['29.2%','36.0%','14.6%','72.0%'], c:0, why:'(1.8M/500k)^(1/5)−1 ≈ 29.2%.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'Mobile app downloads 200k → 1.5M over 5 years. CAGR ≈', o:['49.6%','30.0%','65.0%','40.0%'], c:0, why:'(1.5M/200k)^(1/5)−1 ≈ 49.6%.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'Revenue $24M (FY24) → $42M (FY26), 2 years. CAGR ≈', o:['32.3%','37.5%','75.0%','18.0%'], c:0, why:'(42/24)^(1/2)−1 ≈ 32.3%.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'Average Order Value $45 → $62 over 5 years. CAGR ≈', o:['6.6%','7.9%','37.8%','3.4%'], c:0, why:'(62/45)^(1/5)−1 ≈ 6.6%.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'What annual rate doubles a value in 4 years (Rule of 72)?', o:['18%','9%','24%','12%'], c:0, why:'72 ÷ 4 = 18%.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'Rule of 114: tripling time at 18%/yr ≈', o:['6.3 years','9.5 years','8 years','4 years'], c:0, why:'114 ÷ 18 ≈ 6.3 years.'},
+ {t:'cagr', tag:'calc', diff:'medium', q:'Rule of 144: quadrupling time at 24%/yr ≈', o:['6 years','3 years','4.75 years','12 years'], c:0, why:'144 ÷ 24 = 6 years.'},
+ {t:'cagr', tag:'concept', diff:'medium', q:'CAGR is best described as…', o:['The single smoothed annual rate from start to end','The average of yearly % changes','The total growth over the period','Next year’s forecast'], c:0, why:'CAGR is the constant compound rate that links start to end.'},
+ {t:'cagr', tag:'calc', diff:'hard', q:'Cross-border revenue $2.5M grows 18%/yr for 4 years → about…', o:['$4.85M','$4.5M','$3.7M','$6.0M'], c:0, why:'2.5M × 1.18^4 ≈ $4.85M.'},
+ {t:'cagr', tag:'calc', diff:'hard', q:'Eco-friendly sales $600k grow 36%/yr for 3 years → about…', o:['$1.51M','$1.36M','$2.16M','$1.80M'], c:0, why:'600k × 1.36^3 ≈ $1.51M.'},
+ {t:'cagr', tag:'calc', diff:'hard', q:'A metric doubles every 6 years (Rule of 72). From a $500k base, its value after 18 years ≈', o:['$4.0M','$1.5M','$2.0M','$8.0M'], c:0, why:'18/6 = 3 doublings → 500k × 2³ = $4.0M.'},
+ {t:'cagr', tag:'calc', diff:'hard', q:'What growth rate is needed to TRIPLE a value in 6 years (Rule of 114)?', o:['19%','12%','24%','38%'], c:0, why:'114 ÷ 6 = 19%.'},
+ {t:'cagr', tag:'calc', diff:'hard', q:'Ratio of the 5-yr CAGR of App Downloads (≈49.6%) to Infra Spend (≈29.4%) ≈', o:['1.69','0.59','2.00','1.20'], c:0, why:'49.6 ÷ 29.4 ≈ 1.69.'},
+ // ---- Set Theory & Venn ----
+ {t:'sets', tag:'calc', diff:'easy', q:'60 watch Action, 50 Comedy, 30 both. Watch at least one =', o:['80','110','140','30'], c:0, why:'60+50−30 = 80.'},
+ {t:'sets', tag:'calc', diff:'medium', q:'Same data (100 total): how many watch NEITHER genre?', o:['20','0','30','80'], c:0, why:'100 − 80 = 20 watch neither.'},
+ {t:'sets', tag:'calc', diff:'medium', q:'U = 270M subscribers, 50M watch Hindi. |A′| (non-Hindi) =', o:['220M','320M','50M','270M'], c:0, why:'|A′| = |U| − |A| = 270 − 50 = 220M.'},
+ {t:'sets', tag:'concept', diff:'easy', q:'A ∩ B (intersection) returns…', o:['Only members in BOTH sets','Members in either set','Members in A but not B','Everyone not in A'], c:0, why:'Intersection = in A AND B — hyper-targeted.'},
+ {t:'sets', tag:'concept', diff:'medium', q:'Which statement is TRUE?', o:['A − B is generally NOT equal to B − A','A − B always equals B − A','Union counts the overlap twice','∅ has infinite members'], c:0, why:'Set difference is order-sensitive; A−B ≠ B−A in general.'},
+ {t:'sets', tag:'concept', diff:'hard', q:'De Morgan’s Law states (A ∪ B)′ = …', o:['A′ ∩ B′','A′ ∪ B′','A ∩ B','A − B'], c:0, why:'(A∪B)′ = A′ ∩ B′ — “not (A or B)” = neither.'},
 ];
 
 /* =========================================================================
    STATE + ENGINE
    ========================================================================= */
-const S = {mode:'learn', topic:'intro', step:0,
+const S = {mode:'learn', topic:'pct', step:0,
   learned:{}, checkState:{},           // per-topic check progress
   quizIdx:0, quizAns:[], answered:0, correct:0};
 TOPICS.forEach(t=>{S.checkState[t.id]={i:0, passed:0};});
@@ -499,8 +433,11 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function buildSidebar(){
   const list=$('#topicList'); list.innerHTML='';
   TOPICS.forEach((t,i)=>{
-    const d=el('div','topic'+(t.id===S.topic?' active':'')+(S.learned[t.id]?' learned':''));
-    d.innerHTML=`<span class="idx">${String(i+1).padStart(2,'0')}</span><span class="nm">${t.name}</span><span class="chk">✓</span>`;
+    const nq=QUIZ.filter(q=>q.t===t.id).length;
+    const d=el('div','topic'+(t.id===S.topic?' active':'')+(S.learned[t.id]?' learned':'')+(t.hot?' hot':''));
+    d.innerHTML=`<span class="idx">${String(i+1).padStart(2,'0')}</span>
+      <span class="nm">${t.name}${t.hot?' <em class="flame">🔥</em>':''}<small>${t.kick} · ${nq} drills</small></span>
+      <span class="chk">✓</span>`;
     d.onclick=()=>{S.topic=t.id; S.step=0; if(S.mode==='learn') renderLearn(); else {jumpQuizToTopic(t.id);} buildSidebar();};
     list.appendChild(d);
   });
